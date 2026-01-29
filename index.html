@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principles of Pharmacy Practice - Final Review</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --error: #c0392b;
+            --bg: #ecf0f1;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 10px;
+        }
+
+        .q-type {
+            font-size: 0.85em;
+            background: var(--accent);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .q-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: left; /* English Questions */
+            direction: ltr;
+        }
+
+        .input-area {
+            margin-top: 20px;
+            direction: ltr;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            direction: ltr;
+        }
+
+        .option-btn {
+            padding: 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: #f8f9fa;
+            border-color: var(--accent);
+        }
+
+        .btn-check {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn-check:hover {
+            background: #219150;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .partial {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>مراجعة عملي مبادئ الصيدلة (4 محاضرات)</h1>
+        <p>نظام محاكاة الامتحان (MCQ, Short Answer, Blanks, Move)</p>
+    </header>
+
+    <div class="stats-bar">
+        <span>السؤال: <span id="current-q">1</span> / <span id="total-q">0</span></span>
+        <span>النتيجة: <span id="score">0</span>%</span>
+    </div>
+
+    <div id="quiz-container">
+        </div>
+
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prev-btn" onclick="prevQuestion()" disabled>السابق</button>
+        <button class="nav-btn" id="next-btn" onclick="nextQuestion()">التالي</button>
+    </div>
+</div>
+
+<script>
+    // === Database of Questions (Based on uploaded PDFs) ===
+    const questions = [
+        // --- Lecture 6: Elixirs ---
+        {
+            type: "MCQ",
+            question: "Elixirs containing over ______ of alcohol are usually self-preserving.",
+            options: ["4 to 6%", "10 to 12%", "20 to 25%", "40 to 50%"],
+            answer: "10 to 12%"
+        },
+        {
+            type: "Short Answer",
+            question: "Why is Saccharin used instead of Sucrose in elixirs with high alcohol content?",
+            answer: "Sucrose is only slightly soluble in alcohol"
+        },
+        {
+            type: "Fill",
+            question: "Aromatic elixir consists of compound orange spirit, syrup, water, talc, and ______.",
+            answer: "alcohol"
+        },
+        {
+            type: "Move",
+            question: "Drug: Phenobarbital Elixir. What is the therapeutic use?",
+            answer: "Sedative and hypnotic"
+        },
+        {
+            type: "MCQ",
+            question: "Which of the following is an example of an Expectorant elixir?",
+            options: ["Digoxin Elixir", "Terpin Hydrate Elixir", "Dexamethasone Elixir", "Diphenhydramine Elixir"],
+            answer: "Terpin Hydrate Elixir"
+        },
+        {
+            type: "Short Answer",
+            question: "What is the specific use of Iso-alcoholic elixir?",
+            answer: "Used as a vehicle for drugs that require a specific alcohol concentration"
+        },
+        {
+            type: "Fill",
+            question: "Dexamethasone Elixir is used in the treatment of ______.",
+            answer: "Rheumatoid arthritis"
+        },
+        {
+            type: "MCQ",
+            question: "Which statement is TRUE regarding the difference between Syrups and Elixirs?",
+            options: ["Elixirs are more sweet than syrups", "Elixirs are more viscous than syrups", "Elixirs are better at maintaining both water and alcohol soluble components", "Syrups contain alcohol"],
+            answer: "Elixirs are better at maintaining both water and alcohol soluble components"
+        },
+        {
+            type: "Move",
+            question: "Identify the type: 'Clear, sweetened, hydroalcoholic solutions for oral use'.",
+            answer: "Elixir"
+        },
+        {
+            type: "Short Answer",
+            question: "Mention one disadvantage of Elixirs related to their alcohol content.",
+            answer: "Burning sensation to tongue" // Or Dizziness, Sedation, Liver sclerosis
+        },
+        {
+            type: "MCQ",
+            question: "The alcohol content in Aromatic Elixir is approximately:",
+            options: ["4-10%", "21-23%", "40-50%", "73-78%"],
+            answer: "21-23%"
+        },
+        {
+            type: "Fill",
+            question: "Digoxin Elixir USP is used as a ______.",
+            answer: "Cardiotonic"
+        },
+        {
+            type: "Move",
+            question: "Classification: Is 'Compound Benzaldehyde Elixir' medicated or non-medicated?",
+            answer: "Non-medicated"
+        },
+        {
+            type: "Short Answer",
+            question: "What is the purpose of adding glycerin or propylene glycol to elixirs?",
+            answer: "Adjunct solvents"
+        },
+
+        // --- Lecture 7: Solutions ---
+        {
+            type: "MCQ",
+            question: "Which method is preferred for sterilizing ophthalmic solutions?",
+            options: ["Dry heat", "Filtration", "Autoclaving in the final container", "Adding preservatives only"],
+            answer: "Autoclaving in the final container"
+        },
+        {
+            type: "Short Answer",
+            question: "Define 'Pyrogen' in the context of parenteral solutions.",
+            answer: "Fever-producing organic substance arising from microbial contamination"
+        },
+        {
+            type: "Fill",
+            question: "Aqueous solution containing sugar is called ______.",
+            answer: "Syrup"
+        },
+        {
+            type: "Move",
+            question: "Example: Camphor water. What is its use?",
+            answer: "Expectorant"
+        },
+        {
+            type: "MCQ",
+            question: "Which of the following is a preservative used in ophthalmic solutions?",
+            options: ["Sucrose", "Benzalkonium chloride", "Glycerin", "Talc"],
+            answer: "Benzalkonium chloride"
+        },
+        {
+            type: "Short Answer",
+            question: "Why are solutions generally preferred for children?",
+            answer: "Easy to swallow and quick effective"
+        },
+        {
+            type: "Fill",
+            question: "Solution of aromatic material with alcohol solvent is called ______.",
+            answer: "Spirits"
+        },
+        {
+            type: "MCQ",
+            question: "Peppermint spirit is used as a:",
+            options: ["Analgesic", "Carminative", "Expectorant", "Sedative"],
+            answer: "Carminative"
+        },
+        {
+            type: "Move",
+            question: "Drug: Dextromethorphan Syrup. Use?",
+            answer: "Treatment of cough"
+        },
+        {
+            type: "Short Answer",
+            question: "List one general requirement for parenteral solutions.",
+            answer: "Sterility" // Or Safety, Clarity, Pyrogen free
+        },
+        {
+            type: "Fill",
+            question: "For poorly-water soluble drugs in parenterals, solvents like ______ are added.",
+            answer: "alcohol" // Or glycol
+        },
+        {
+            type: "MCQ",
+            question: "Which of the following is a disadvantage of solution dosage forms?",
+            options: ["Slow onset of action", "Less stable than solid dosage form", "Difficult to administer to children", "None of the above"],
+            answer: "Less stable than solid dosage form"
+        },
+
+        // --- Tablets (Part 1 - Types & Coating) ---
+        {
+            type: "MCQ",
+            question: "Which type of tablet is designed to separate physically or chemically incompatible ingredients?",
+            options: ["Chewable tablets", "Multiple compressed tablets", "Effervescent tablets", "Sugar-coated tablets"],
+            answer: "Multiple compressed tablets"
+        },
+        {
+            type: "Short Answer",
+            question: "What is the main advantage of film-coated tablets over sugar-coated tablets regarding weight?",
+            answer: "Little increase in tablet weight"
+        },
+        {
+            type: "Move",
+            question: "Brand: Augmentin. Content: Amoxicillin + ______.",
+            answer: "Clavulanic acid"
+        },
+        {
+            type: "Fill",
+            question: "Enteric coated tablets are usually used to protect the stomach from irritation caused by drugs like ______.",
+            answer: "Aspirin"
+        },
+        {
+            type: "MCQ",
+            question: "Which polymer is commonly used for enteric-coated tablets?",
+            options: ["Cellulose acetate phthalate", "Sodium bicarbonate", "Sucrose", "Glycerin"],
+            answer: "Cellulose acetate phthalate"
+        },
+        {
+            type: "Short Answer",
+            question: "Why are chewable tablets mainly made for children?",
+            answer: "Difficulty swallowing the intact tablet"
+        },
+        {
+            type: "Move",
+            question: "Drug: Montelukast (Singulair). Use?",
+            answer: "Asthma and COPD"
+        },
+        {
+            type: "Fill",
+            question: "Sustained release tablets release the active ingredient ______ over an extended period.",
+            answer: "gradually"
+        },
+        {
+            type: "MCQ",
+            question: "Which tablet type is used for 'Dyspepsia'?",
+            options: ["Gaviscon (Chewable)", "Viagra (Film coated)", "Brufen (Enteric)", "Augmentin"],
+            answer: "Gaviscon (Chewable)"
+        },
+        {
+            type: "Short Answer",
+            question: "State one use of Sildenafil (Viagra).",
+            answer: "Erectile dysfunction"
+        },
+        {
+            type: "Move",
+            question: "Type: Tablet with a shell that dissolves in the intestine, not the stomach.",
+            answer: "Enteric coated tablet"
+        },
+        {
+            type: "Fill",
+            question: "Metformin (Glucophage) is used for ______.",
+            answer: "Diabetes Melittes"
+        },
+
+        // --- Tablets (Part 2 - Oral Cavity, Effervescent, etc) ---
+        {
+            type: "MCQ",
+            question: "Sublingual tablets are designed to be absorbed via the:",
+            options: ["Stomach lining", "Oral mucosa", "Small intestine", "Skin"],
+            answer: "Oral mucosa"
+        },
+        {
+            type: "Short Answer",
+            question: "What is the main advantage of sublingual tablets regarding metabolism?",
+            answer: "Avoid first-pass metabolism"
+        },
+        {
+            type: "Move",
+            question: "Drug: Nitroglycerine (Angised). Route of administration?",
+            answer: "Sublingual"
+        },
+        {
+            type: "Fill",
+            question: "Effervescent tablets usually contain citric acid plus ______.",
+            answer: "Sodium bicarbonate"
+        },
+        {
+            type: "MCQ",
+            question: "Vaginal tablets are usually ______ in shape.",
+            options: ["Round", "Oval", "Square", "Triangular"],
+            answer: "Oval"
+        },
+        {
+            type: "Short Answer",
+            question: "What is the use of Clotrimazole (Canesten) vaginal tablets?",
+            answer: "Antifungal"
+        },
+        {
+            type: "Move",
+            question: "Drug: Alka-Seltzer (Aspirin). Dosage form?",
+            answer: "Effervescent tablet"
+        },
+        {
+            type: "Fill",
+            question: "Lozenges are designed to dissolve ______ in the mouth.",
+            answer: "slowly"
+        },
+        {
+            type: "MCQ",
+            question: "Which type of tablet was used by pharmacists to prepare solutions at specific concentrations?",
+            options: ["Dispensing tablets", "Chewable tablets", "Film-coated tablets", "Sublingual tablets"],
+            answer: "Dispensing tablets"
+        },
+        {
+            type: "Short Answer",
+            question: "Why are effervescent tablets highly accepted by patients?",
+            answer: "Palatability and fast dissolution" // Simplified
+        },
+        {
+            type: "Move",
+            question: "Drug: Cefixime (Suprax). Use?",
+            answer: "Antibiotic"
+        },
+        {
+            type: "Fill",
+            question: "Effervescent tablets release ______ gas.",
+            answer: "Carbon dioxide"
+        },
+        {
+            type: "MCQ",
+            question: "Vitamin C (1000mg) is often available as:",
+            options: ["Sublingual tablet", "Effervescent tablet", "Vaginal tablet", "Enteric coated tablet"],
+            answer: "Effervescent tablet"
+        }
+    ];
+
+    // === Game Logic ===
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const totalQuestions = questions.length;
+
+    // Fisher-Yates Shuffle to randomize questions each time
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+    
+    // Shuffle questions on load
+    shuffleArray(questions);
+
+    function initQuiz() {
+        document.getElementById('total-q').innerText = totalQuestions;
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        const container = document.getElementById('quiz-container');
+        document.getElementById('current-q').innerText = currentQuestionIndex + 1;
+        
+        // Disable/Enable buttons
+        document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('next-btn').innerText = (currentQuestionIndex === totalQuestions - 1) ? "إنهاء" : "التالي";
+
+        let html = `
+            <div class="question-card">
+                <div class="question-header">
+                    <span class="q-type">${q.type}</span>
+                    <span>Question ${currentQuestionIndex + 1}</span>
+                </div>
+                <div class="q-text">${q.question}</div>
+        `;
+
+        if (q.type === 'MCQ') {
+            html += `<div class="options-grid">`;
+            // Shuffle options for display only
+            let opts = [...q.options];
+            shuffleArray(opts);
+            opts.forEach(opt => {
+                html += `<button class="option-btn" onclick="checkMCQ(this, '${opt.replace(/'/g, "\\'")}')">${opt}</button>`;
+            });
+            html += `</div>`;
+        } else {
+            // Text Input for Short Answer, Fill, Move
+            html += `
+                <div class="input-area">
+                    <input type="text" id="user-input" placeholder="Type your answer here..." autocomplete="off">
+                    <button class="btn-check" onclick="checkTextAnswer()">Check Answer</button>
+                </div>
+            `;
+        }
+
+        html += `<div id="feedback" class="feedback"></div></div>`;
+        container.innerHTML = html;
+        
+        // Add Enter key listener for text inputs
+        if(q.type !== 'MCQ'){
+            document.getElementById('user-input').addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    checkTextAnswer();
+                }
+            });
+        }
+    }
+
+    function checkMCQ(btn, selected) {
+        const q = questions[currentQuestionIndex];
+        const feedback = document.getElementById('feedback');
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        // Disable all buttons
+        allBtns.forEach(b => b.disabled = true);
+
+        if (selected === q.answer) {
+            btn.style.backgroundColor = '#d4edda';
+            btn.style.borderColor = '#28a745';
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `<strong>Correct!</strong> Well done.`;
+            score++;
+        } else {
+            btn.style.backgroundColor = '#f8d7da';
+            btn.style.borderColor = '#dc3545';
+            feedback.className = 'feedback incorrect';
+            feedback.innerHTML = `<strong>Incorrect.</strong> The correct answer is: <b>${q.answer}</b>`;
+            // Highlight correct
+            allBtns.forEach(b => {
+                if (b.innerText === q.answer) {
+                    b.style.backgroundColor = '#d4edda';
+                    b.style.border = '2px solid #28a745';
+                }
+            });
+        }
+        feedback.style.display = 'block';
+        updateScore();
+    }
+
+    function checkTextAnswer() {
+        const input = document.getElementById('user-input');
+        const userVal = input.value.trim();
+        const correctVal = questions[currentQuestionIndex].answer;
+        const feedback = document.getElementById('feedback');
+        
+        if (!userVal) return;
+
+        const similarity = calculateSimilarity(userVal.toLowerCase(), correctVal.toLowerCase());
+        
+        if (similarity === 100) {
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `<strong>Excellent!</strong> Perfect match.`;
+            score++;
+        } else if (similarity >= 70) {
+            feedback.className = 'feedback partial';
+            feedback.innerHTML = `<strong>Close enough!</strong> (Match: ${Math.round(similarity)}%)<br>Your answer: ${userVal}<br>Standard answer: <b>${correctVal}</b>`;
+            score += 0.8; // Partial credit
+        } else {
+            feedback.className = 'feedback incorrect';
+            feedback.innerHTML = `<strong>Incorrect.</strong><br>The correct answer is: <b>${correctVal}</b>`;
+        }
+        
+        input.disabled = true;
+        document.querySelector('.btn-check').disabled = true;
+        feedback.style.display = 'block';
+        updateScore();
+    }
+
+    // Levenshtein Distance Algorithm for Fuzzy Matching
+    function calculateSimilarity(s1, s2) {
+        let longer = s1;
+        let shorter = s2;
+        if (s1.length < s2.length) {
+            longer = s2;
+            shorter = s1;
+        }
+        const longerLength = longer.length;
+        if (longerLength === 0) {
+            return 1.0;
+        }
+        return (longerLength - editDistance(longer, shorter)) / parseFloat(longerLength) * 100;
+    }
+
+    function editDistance(s1, s2) {
+        s1 = s1.toLowerCase();
+        s2 = s2.toLowerCase();
+        const costs = new Array();
+        for (let i = 0; i <= s1.length; i++) {
+            let lastValue = i;
+            for (let j = 0; j <= s2.length; j++) {
+                if (i == 0)
+                    costs[j] = j;
+                else {
+                    if (j > 0) {
+                        let newValue = costs[j - 1];
+                        if (s1.charAt(i - 1) != s2.charAt(j - 1))
+                            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                        costs[j - 1] = lastValue;
+                        lastValue = newValue;
+                    }
+                }
+            }
+            if (i > 0)
+                costs[s2.length] = lastValue;
+        }
+        return costs[s2.length];
+    }
+
+    function updateScore() {
+        const percent = Math.round((score / (currentQuestionIndex + 1)) * 100);
+        document.getElementById('score').innerText = percent;
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < totalQuestions - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else {
+            alert(`Quiz Finished! Your final score is ${Math.round((score / totalQuestions) * 100)}%`);
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion();
+            // Note: Going back resets the state of that question visually in this simple version, 
+            // but score tracking might get tricky. For simple review, we re-render.
+            // A more complex app would save state per index.
+        }
+    }
+
+    // Start
+    initQuiz();
+</script>
+
+</body>
+</html>
